@@ -14,14 +14,33 @@
   font-weight: 500;
 }
 
-body {
-  margin: 20px;
-}
-
-h1 {
+* {
   font-family: roboto-slab;
 }
 
-button {
+wa-button {
   font-family: roboto;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+}
+
+#root {
+  padding: 30px;
+}
+
+.layout {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
 }
