@@ -1,10 +1,15 @@
-import { useState } from 'react'
-import '@awesome.me/webawesome/dist/styles/webawesome.css';
-import '@awesome.me/webawesome/dist/components/button/button.js';
-import './App.css'
+import { Routes, Route } from 'react-router-dom'
+import Home from './pages/Home'
+import Layout from './components/Layout'
+
 
 export default function App() {
   return (
-    <wa-button variant="brand">Button</wa-button>
-  );
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="*" element={<Home />} /> 
+      </Route>
+    </Routes>
+  )
 }

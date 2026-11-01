@@ -1,10 +1,18 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot } from 'react-dom/client';
 import './index.css'
-import App from './App.jsx'
+import '@awesome.me/webawesome/dist/styles/webawesome.css';
+import '@awesome.me/webawesome/dist/components/button/button.js';
+import '@awesome.me/webawesome/dist/styles/themes/awesome.css';
+import '@awesome.me/webawesome/dist/styles/color/palettes/default.css';
+import '@awesome.me/webawesome/dist/components/avatar/avatar.js';
+
+
+import { BrowserRouter } from 'react-router-dom'
+
+import App from './App'
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
+  <BrowserRouter>
     <App />
-  </StrictMode>,
-)
+  </BrowserRouter>
+);

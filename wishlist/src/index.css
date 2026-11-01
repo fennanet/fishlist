@@ -1,0 +1,27 @@
+@font-face {
+  font-family: roboto-slab;
+  src: url(/fonts/RobotoSlab.ttf);
+  font-weight: 500;
+}
+@font-face {
+  font-family: roboto-italic;
+  src: url(/fonts/RobotoItalic.ttf);
+  font-weight: 500;
+}
+@font-face {
+  font-family: roboto;
+  src: url(/fonts/Roboto.ttf);
+  font-weight: 500;
+}
+
+body {
+  margin: 20px;
+}
+
+h1 {
+  font-family: roboto-slab;
+}
+
+button {
+  font-family: roboto;
+}
