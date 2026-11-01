@@ -3,10 +3,10 @@
   width: 100%;
   justify-content: space-between;
   align-items: center;
-
 }
 
 .header h1 {
   color: var(--wa-color-red-30);
   vertical-align: middle;
+  margin-bottom: 0;
 }
