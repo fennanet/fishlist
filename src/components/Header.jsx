@@ -21,7 +21,7 @@ export default function App() {
             naam trekken
           </wa-button>
         </wa-button-group>
-        <wa-avatar initials="F" variant="warning"></wa-avatar>
+        <wa-avatar initials="?" variant="warning" onClick={() => navigate('/login')}></wa-avatar>
 
       </header>
   );

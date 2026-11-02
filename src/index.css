@@ -44,3 +44,8 @@ html, body, #root {
 .content {
   flex: 1;
 }
+
+.center {
+  display: flex;
+  justify-content: center;
+}

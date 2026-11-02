@@ -1,0 +1,13 @@
+.login {
+    padding-top: 50px;
+    text-align: center;
+}
+
+.login-card {
+    max-width: fit-content;
+}
+
+.login-card div {
+    display: grid;
+    row-gap: 20px; 
+}

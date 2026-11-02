@@ -5,3 +5,8 @@
     radial-gradient(circle at 10px -5px, transparent 12px, #333 13px) repeat-x;
   background-size: 20px 20px;
 }
+
+.footer-text {
+  display: flex;
+  justify-content: space-between;
+}
