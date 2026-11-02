@@ -5,6 +5,8 @@ import '@awesome.me/webawesome/dist/components/button/button.js';
 import '@awesome.me/webawesome/dist/styles/themes/awesome.css';
 import '@awesome.me/webawesome/dist/styles/color/palettes/default.css';
 import '@awesome.me/webawesome/dist/components/avatar/avatar.js';
+import WaButton from '@awesome.me/webawesome/dist/react/button/index.js';
+import '@awesome.me/webawesome/dist/components/divider/divider.js';
 
 
 import { BrowserRouter } from 'react-router-dom'

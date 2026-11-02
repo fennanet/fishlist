@@ -1,0 +1,64 @@
+ol {
+    display: flex;
+    flex-direction: column;
+    row-gap: 10px;
+}
+
+li[contenteditable] {
+    width: 95%;
+
+    padding: 2px;
+}
+
+li[contenteditable]:empty::before {
+    content: '\00a0';
+}
+
+li[contenteditable]:focus {
+    outline: none;
+}
+
+.my-list {
+    margin-top: 50px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.button-shizzel {
+    width: 100%;
+    display: flex;
+    justify-content: end;
+}
+
+.my-list-card {
+    width: 500px;
+}
+
+.list-item {
+    border: 2.5px dashed var(--wa-color-gray-80);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}
+
+.list-item:active {
+    cursor: grabbing;
+}
+
+.list-item.dragging {
+    opacity: 1;
+    border: 2.5px dashed var(--wa-color-gray-60);
+
+}
+
+.list-item wa-icon {
+    cursor: grab;
+
+}
+
+.list-item:focus-within {
+    border: 2.5px dashed var(--wa-color-gray-60);
+
+}
