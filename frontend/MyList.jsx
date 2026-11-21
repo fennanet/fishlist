@@ -14,6 +14,17 @@ export default function MyList() {
         requestAnimationFrame(() => focusEnd(itemRefs.current[id]));
     }
 
+    function moveItem(id, direction) {
+        setItems(prev => {
+            const i = prev.indexOf(id);
+            const j = i + direction;
+            if (i === -1 || j < 0 || j >= prev.length) return prev;
+            const next = [...prev];
+            [next[i], next[j]] = [next[j], next[i]];
+            return next;
+        });
+    }
+
     function handleKeyDown(id, e) {
         if (e.nativeEvent.isComposing) return;
         const idx = items.indexOf(id);
@@ -91,9 +102,13 @@ export default function MyList() {
                             key={id}
                             id={id}
                             index={index}
+                            isFirst={index === 0}
+                            isLast={index === items.length - 1}
                             isDragging={dragIndex === index}
                             ref={el => { itemRefs.current[id] = el; }}
                             onKeyDown={e => handleKeyDown(id, e)}
+                            onMoveUp={() => moveItem(id, -1)}
+                            onMoveDown={() => moveItem(id, 1)}
                             onDragStart={handleDragStart(index)}
                             onDragOver={handleDragOver(index)}
                             onDrop={handleDrop(index)}
@@ -112,7 +127,7 @@ export default function MyList() {
     );
 }
 
-function ListItem({ id, index, isDragging, onKeyDown, onDragStart, onDragOver, onDrop, onDragEnd, ref }) {
+function ListItem({ id, index, isFirst, isLast, isDragging, onKeyDown, onMoveUp, onMoveDown, onDragStart, onDragOver, onDrop, onDragEnd, ref }) {
     const dragFromGrip = useRef(false);
 
     return (
@@ -144,7 +159,7 @@ function ListItem({ id, index, isDragging, onKeyDown, onDragStart, onDragOver, o
                 suppressContentEditableWarning
                 spellCheck={false}
                 onMouseDown={(e) => {
-                    if (e.ctrlKey || e.metaKey) return; 
+                    if (e.ctrlKey || e.metaKey) return;
                     if (document.activeElement === e.currentTarget) return;
                     e.preventDefault();
                     focusEnd(e.currentTarget);
@@ -169,6 +184,18 @@ function ListItem({ id, index, isDragging, onKeyDown, onDragStart, onDragOver, o
                     linkify(e.currentTarget);
                 }}
             />
+            <div className='sort'>
+                <wa-icon
+                    className={`sort-btn ${isFirst ? 'disabled' : ''}`}
+                    name="caret-up"
+                    onClick={() => { if (!isFirst) onMoveUp(); }}
+                ></wa-icon>
+                <wa-icon
+                    className={`sort-btn ${isLast ? 'disabled' : ''}`}
+                    name="caret-down"
+                    onClick={() => { if (!isLast) onMoveDown(); }}
+                ></wa-icon>
+            </div>
             <wa-icon
                 name="grip-vertical"
                 onMouseDown={() => { dragFromGrip.current = true; }}

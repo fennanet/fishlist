@@ -15,11 +15,13 @@
 }
 
 * {
-  font-family: roboto-slab;
+  font-family: Allo;
+  /* font-family: roboto-slab; */
 }
 
 wa-button {
-  font-family: roboto;
+  font-family: Allo;
+  font-style: italic;
 }
 
 *, *::before, *::after {
@@ -48,4 +50,8 @@ html, body, #root {
 .center {
   display: flex;
   justify-content: center;
+}
+
+main {
+  margin: 40px;
 }
