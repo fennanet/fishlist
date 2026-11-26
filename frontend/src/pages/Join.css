@@ -1,0 +1,17 @@
+.join{
+    text-align: center;
+}
+
+.join-card {
+    max-width: fit-content;
+}
+
+.join-card div {
+    display: grid;
+    row-gap: 20px;
+}
+
+.join-card div > wa-button {
+    width: 50%;
+    justify-self: center;
+}

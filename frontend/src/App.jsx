@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Name from './pages/Name'
 import MyList from './pages/MyList'
 import Login from './pages/Login'
+import Join from './pages/Join'
 
 import Layout from './components/Layout'
 
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/mylist" element={<MyList />} />
         <Route path="name" element={<Name />} /> 
         <Route path="login" element={<Login />} />
+        <Route path='join' element={<Join />} />
         <Route path="*" element={<Home />} /> 
       </Route>
     </Routes>);

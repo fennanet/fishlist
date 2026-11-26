@@ -10,3 +10,8 @@
     display: grid;
     row-gap: 20px; 
 }
+
+.login-card div > wa-button {
+    width: 50%;
+    justify-self: center;
+}

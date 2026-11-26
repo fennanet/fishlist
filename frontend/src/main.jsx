@@ -9,10 +9,10 @@ import WaButton from '@awesome.me/webawesome/dist/react/button/index.js';
 import '@awesome.me/webawesome/dist/components/divider/divider.js';
 import '../node_modules/allo-font/allo-friendly.css'
 
-
 import { BrowserRouter } from 'react-router-dom'
 
 import App from './App'
+
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
