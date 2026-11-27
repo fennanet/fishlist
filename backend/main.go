@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 	"errors"
+	"encoding/json"
 
 	"github.com/gin-gonic/gin"
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -26,7 +27,7 @@ const (
 
 
 //constant login time
-var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("dummy-password"), bcrypt.DefaultCost)
+var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("meloentje123"), bcrypt.DefaultCost)
 
 func main() {
 	godotenv.Load()
@@ -54,6 +55,8 @@ db := connectDB()
 	api := r.Group("/api", requireAuth(db))
 	api.GET("/me", meHandler(db))
 	api.POST("/auth/logout", logoutHandler(db, secure))
+	api.POST("/wishlist/post", alterWishlist(db))
+	api.GET("/wishlist/get", getWishlist(db))
  
 	r.Run()
 }
@@ -248,5 +251,67 @@ func logoutHandler(db *sql.DB, secure bool) gin.HandlerFunc {
 		}
 		setSessionCookie(c, "", -1, secure)
 		c.Status(http.StatusNoContent)
+	}
+}
+
+
+//fill in whishlist
+func alterWishlist(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID := c.GetInt64("userID")
+
+		var entries []string
+		if err := c.ShouldBindJSON(&entries); err != nil {
+			c.Status(http.StatusBadRequest)
+			return
+		}
+
+		data, err := json.Marshal(entries)
+		if err != nil {
+			c.Status(http.StatusBadRequest)
+			return
+		}
+
+		_, err = db.ExecContext(c.Request.Context(),
+			`insert into wishlists (id, list) values ($1, $2)
+			 on conflict (id) do update set list = excluded.list`,
+			userID, string(data))
+		if err != nil {
+			log.Println("wishlist upsert:", err)
+			c.Status(http.StatusInternalServerError)
+			return
+		}
+
+		c.Status(http.StatusNoContent)
+	}
+}
+
+
+//get wishlist( for altering afterwards )
+func getWishlist(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID := c.GetInt64("userID")
+
+		var data string
+		err := db.QueryRowContext(c.Request.Context(),
+			`select list from wishlists where id = $1`, userID).Scan(&data)
+		if errors.Is(err, sql.ErrNoRows) {
+			c.JSON(http.StatusOK, []string{})
+			return
+		}
+		if err != nil {
+			log.Println("wishlist get:", err)
+			c.Status(http.StatusInternalServerError)
+			return
+		}
+
+		var entries []string
+		if err := json.Unmarshal([]byte(data), &entries); err != nil {
+			log.Println("wishlist unmarshal:", err)
+			c.Status(http.StatusInternalServerError)
+			return
+		}
+
+		c.JSON(http.StatusOK, entries)
 	}
 }

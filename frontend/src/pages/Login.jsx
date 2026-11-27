@@ -26,7 +26,7 @@ export default function Login() {
 
         setSubmitting(true);
         try {
-            const res = await fetch("/apia/auth/login", {
+            const res = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name, password }),

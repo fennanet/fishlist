@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import './MyList.css';
 import WaCard from '@awesome.me/webawesome/dist/react/card/index.js';
 
@@ -6,9 +6,24 @@ const URL_REGEX = /https?:\/\/[^\s]+/g;
 const FULL_URL_REGEX = /^https?:\/\/[^\s]+$/;
 
 export default function MyList() {
-    const [items, setItems] = useState([0]);
+    const [items, setItems] = useState(null);
     const itemRefs = useRef({});
+    const initialTexts = useRef({});
     const [dragIndex, setDragIndex] = useState(null);
+
+    useEffect(() => {
+        fetch('/api/wishlist/get', { credentials: 'same-origin' })
+            .then(res => res.ok ? res.json() : [])
+            .then(entries => {
+                if (Array.isArray(entries) && entries.length > 0) {
+                    entries.forEach((text, i) => { initialTexts.current[i] = text; });
+                    setItems(entries.map((_, i) => i));
+                } else {
+                    setItems([0]);
+                }
+            })
+            .catch(() => setItems([0]));
+    }, []);
 
     function focusItem(id) {
         requestAnimationFrame(() => focusEnd(itemRefs.current[id]));
@@ -93,6 +108,24 @@ export default function MyList() {
         setDragIndex(null);
     }
 
+async function handleSave() {
+    const entries = items
+        .map(id => itemRefs.current[id]?.textContent ?? '')
+        .filter(text => text.trim() !== '');
+
+    const res = await fetch('/api/wishlist/post', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entries),
+    });
+    if (!res.ok) {
+        console.error('Save failed:', res.status, await res.text());
+    }
+}
+
+    if (items === null) return null;
+
     return (
         <div className='my-list'>
             <WaCard className="my-list-card">
@@ -102,6 +135,7 @@ export default function MyList() {
                             key={id}
                             id={id}
                             index={index}
+                            initialText={initialTexts.current[index] ?? ''}
                             isFirst={index === 0}
                             isLast={index === items.length - 1}
                             isDragging={dragIndex === index}
@@ -118,8 +152,8 @@ export default function MyList() {
                 </ol>
                 <wa-divider></wa-divider>
                 <div className='button-shizzel'>
-                    <wa-button className="list-button" variant="neutral" pill size="s">
-                        save
+                    <wa-button className="list-button" variant="neutral" pill size="s" onClick={handleSave}>
+                        opslaan
                     </wa-button>
                 </div>
             </WaCard>
@@ -127,8 +161,19 @@ export default function MyList() {
     );
 }
 
-function ListItem({ id, index, isFirst, isLast, isDragging, onKeyDown, onMoveUp, onMoveDown, onDragStart, onDragOver, onDrop, onDragEnd, ref }) {
+function ListItem({ id, index, initialText, isFirst, isLast, isDragging, onKeyDown, onMoveUp, onMoveDown, onDragStart, onDragOver, onDrop, onDragEnd, ref }) {
     const dragFromGrip = useRef(false);
+    const liRef = useRef(null);
+    const initialized = useRef(false);
+
+    function setLiRef(el) {
+        liRef.current = el;
+        if (ref) ref(el);
+        if (el && !initialized.current && initialText) {
+            el.textContent = initialText;
+            initialized.current = true;
+        }
+    }
 
     return (
         <div
@@ -154,7 +199,7 @@ function ListItem({ id, index, isFirst, isLast, isDragging, onKeyDown, onMoveUp,
             }}
         >
             <li
-                ref={ref}
+                ref={setLiRef}
                 contentEditable={!isDragging}
                 suppressContentEditableWarning
                 spellCheck={false}

@@ -25,6 +25,10 @@ export default function Header() {
     }
   }
 
+  function closeHandler() {
+    setDisplayCard(false);
+  }
+
   return (
       <header>
         <h1>wishlist</h1>
@@ -36,28 +40,26 @@ export default function Header() {
                 mijn verlanglijstje
               </WaButton>
               <WaButton appearance={pathname === '/name' ? 'outlined' : 'filled-outlined'} size="m" pill onClick={() => navigate('/name')}>
-                naam trekken
+                mijn getrokken naam
               </WaButton>
             </WaButtonGroup>
         <WaAvatar initials={initials} variant="warning" onClick={pfpClick}></WaAvatar>
-        <UserCard display={displayCard} />
+        <UserCard display={displayCard} closeHandler={closeHandler} />
       </header>
   );
 }
 
-function UserCard({display}){
+function UserCard({ display, closeHandler }) {
+    const { logout } = useAuth();
 
-  if (display) {
-    return(
-      <WaCard className="user-card">
-        <div>
-          <wa-icon name="x" onClick={display = false}></wa-icon>           
-          <p>logout</p>
-        </div>
+    if (!display) return null;
 
-      </WaCard>
+    return (
+        <WaCard className="user-card">
+            <div>
+                <wa-icon name="x" onClick={closeHandler}></wa-icon>
+                <p id='logout' onClick={logout}>uitloggen</p>
+            </div>
+        </WaCard>
     );
-  } else {
-    return
-  }
 }

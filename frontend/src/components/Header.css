@@ -69,3 +69,22 @@ header wa-button::part(base) {
   right: 1rem;
   z-index: 100;
 }
+
+.user-card div {
+  text-align: end;
+  width: fit-content;
+}
+
+.user-card div wa-icon {
+  padding: 5px;
+  cursor: pointer;
+}
+
+#logout {
+  text-decoration: underline dotted 2px;
+  cursor: pointer;
+}
+
+#logout:hover {
+  text-decoration: underline solid 2px;
+}
