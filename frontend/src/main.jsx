@@ -12,10 +12,14 @@ import '../node_modules/allo-font/allo-friendly.css'
 import { BrowserRouter } from 'react-router-dom'
 
 import App from './App'
+import {AuthProvider} from './components/AuthContext'
+
 
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <App />
+    <AuthProvider>
+       <App />
+    </AuthProvider>
   </BrowserRouter>
 );

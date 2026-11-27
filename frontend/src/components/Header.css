@@ -7,6 +7,7 @@ header {
   align-items: center;
   gap: var(--wa-space-s);
   width: 100%;
+  position: relative;
 }
 
 header h1 {
@@ -60,4 +61,11 @@ header wa-button::part(base) {
     padding-inline: var(--wa-space-m);
     font-size: 1rem;
   }
+}
+
+.user-card {
+  position: absolute;
+  top: 100%;            
+  right: 1rem;
+  z-index: 100;
 }

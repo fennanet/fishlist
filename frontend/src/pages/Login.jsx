@@ -2,24 +2,81 @@ import './Login.css'
 import WaInput from '@awesome.me/webawesome/dist/react/input/index.js';
 import WaCard from '@awesome.me/webawesome/dist/react/card/index.js';
 import WaButton from '@awesome.me/webawesome/dist/react/button/index.js';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useAuth } from '../components/AuthContext';
+
 export default function Login() {
-    return(
+    const navigate = useNavigate();
+    const [name, setName] = useState('');
+    const [password, setPassword] = useState('');
+    const [formError, setFormError] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+    const { user, loading, refresh } = useAuth();
+
+
+    async function logIn() {
+        if (submitting) return;
+        setFormError(null);
+
+        if (!name.trim() || !password) {
+            setFormError("Vul je naam en wachtwoord in.");
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const res = await fetch("/apia/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, password }),
+            });
+
+            if (res.status === 401) throw new Error("Verkeerde naam of wachtwoord.");
+            if (!res.ok) throw new Error(`Fout (HTTP ${res.status})`);
+
+            await refresh();
+            navigate("/home", { replace: true });
+        } catch (err) {
+            setFormError(err.message);
+            setSubmitting(false);
+        }
+    }
+
+    function onEnter(e) {
+        if (e.key === "Enter") logIn();
+    }
+
+    if (loading) return null;                        
+    if (user) return <Navigate to="/home" replace />;
+
+    return (
         <div className='login'>
-            <h2>
-                log in
-            </h2>
+            <h2>log in</h2>
             <div className='center'>
                 <WaCard className="login-card">
                     <div>
-                        <WaInput label="naam"></WaInput>
-                        <WaInput label="wachtwoord" type="password" password-toggle></WaInput>
-                        <WaButton pill>log in</WaButton>
+                        {formError && <p className="error">{formError}</p>}
+                        <WaInput
+                            label="naam"
+                            value={name}
+                            onInput={(e) => setName(e.target.value)}
+                            onKeyDown={onEnter}
+                        />
+                        <WaInput
+                            label="wachtwoord"
+                            type="password"
+                            passwordToggle
+                            value={password}
+                            onInput={(e) => setPassword(e.target.value)}
+                            onKeyDown={onEnter}
+                        />
+                        <WaButton pill loading={submitting} onClick={logIn}>
+                            log in
+                        </WaButton>
                     </div>
                 </WaCard>
             </div>
-            
-
         </div>
-        
     );
 }

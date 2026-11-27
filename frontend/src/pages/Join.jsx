@@ -3,12 +3,16 @@ import WaCard from '@awesome.me/webawesome/dist/react/card/index.js';
 import WaInput from '@awesome.me/webawesome/dist/react/input/index.js';
 import WaButton from '@awesome.me/webawesome/dist/react/button/index.js';
 
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+
+import { useAuth } from '../components/AuthContext';
+
 
 export default function Join() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, authLoading, refresh } = useAuth();
 
   
   const [token] = useState(
@@ -55,6 +59,8 @@ export default function Join() {
     return () => controller.abort();
   }, [token]);
 
+
+
   async function sendPassword() {
     setFormError(null);
 
@@ -93,6 +99,9 @@ export default function Join() {
   if (loadError) {
     return <div className="join"><p className="error">{loadError}</p></div>;
   }
+
+  if (authLoading) return null;                        
+  if (user) return <Navigate to="/home" replace />;
 
   return (
     <div className="join">
