@@ -6,12 +6,12 @@
     max-width: fit-content;
 }
 
-.login-card div {
+.login-card form {
     display: grid;
     row-gap: 20px; 
 }
 
-.login-card div > wa-button {
+.login-card form > wa-button {
     width: 50%;
     justify-self: center;
 }

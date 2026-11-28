@@ -50,31 +50,43 @@ export default function Login() {
     if (loading) return null;                        
     if (user) return <Navigate to="/home" replace />;
 
+    const onSubmit = (e) => {
+    e.preventDefault()
+    logIn()
+}
+
     return (
         <div className='login'>
             <h2>log in</h2>
             <div className='center'>
                 <WaCard className="login-card">
-                    <div>
-                        {formError && <p className="error">{formError}</p>}
-                        <WaInput
-                            label="naam"
-                            value={name}
-                            onInput={(e) => setName(e.target.value)}
-                            onKeyDown={onEnter}
-                        />
-                        <WaInput
-                            label="wachtwoord"
-                            type="password"
-                            passwordToggle
-                            value={password}
-                            onInput={(e) => setPassword(e.target.value)}
-                            onKeyDown={onEnter}
-                        />
-                        <WaButton pill loading={submitting} onClick={logIn}>
-                            log in
-                        </WaButton>
-                    </div>
+                    {/* <div> */}
+                        <form onSubmit={onSubmit}>
+                            {formError && <p className="error">{formError}</p>}
+                            <WaInput
+                                label="naam"
+                                name="username"
+                                type="text"
+                                autocomplete="username"
+                                value={name}
+                                onInput={(e) => setName(e.target.value)}
+                                required
+                            />
+                            <WaInput
+                                label="wachtwoord"
+                                name="password"
+                                type="password"
+                                autocomplete="current-password"
+                                passwordToggle
+                                value={password}
+                                onInput={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                            <WaButton pill type="submit" loading={submitting}>
+                                log in
+                            </WaButton>
+                        </form>
+                    {/* </div> */}
                 </WaCard>
             </div>
         </div>
