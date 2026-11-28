@@ -6,7 +6,7 @@ export default function Footer() {
             <div className="wavy-divider"></div>
             <div className='footer-text'>
                 <p>
-                    wishlist <wa-icon name="code-commit"></wa-icon>
+                    fishlist <wa-icon name="code-commit"></wa-icon>
                     <a href={`https://codeberg.org/fenna/wishlist/commit/${__GIT_SHA__}`} target='blank'>
                         {__GIT_SHA__}
                     </a>
