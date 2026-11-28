@@ -32,7 +32,8 @@ li[contenteditable]:focus {
 }
 
 .my-list-card {
-    width: 500px;
+    max-width: 75vw;
+    min-width: 50vw;
 }
 
 .list-item {
