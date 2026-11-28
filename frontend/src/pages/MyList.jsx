@@ -10,6 +10,7 @@ export default function MyList() {
     const itemRefs = useRef({});
     const initialTexts = useRef({});
     const [dragIndex, setDragIndex] = useState(null);
+    const [saveButtonText, setSaveButtonText] = useState("opslaan");
 
     useEffect(() => {
         fetch('/api/wishlist/get', { credentials: 'same-origin' })
@@ -41,6 +42,7 @@ export default function MyList() {
     }
 
     function handleKeyDown(id, e) {
+        setSaveButtonText("opslaan");
         if (e.nativeEvent.isComposing) return;
         const idx = items.indexOf(id);
 
@@ -108,55 +110,60 @@ export default function MyList() {
         setDragIndex(null);
     }
 
-async function handleSave() {
-    const entries = items
-        .map(id => itemRefs.current[id]?.textContent ?? '')
-        .filter(text => text.trim() !== '');
+    async function handleSave() {
+        const entries = items
+            .map(id => itemRefs.current[id]?.textContent ?? '')
+            .filter(text => text.trim() !== '');
 
-    const res = await fetch('/api/wishlist/post', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(entries),
-    });
-    if (!res.ok) {
-        console.error('Save failed:', res.status, await res.text());
+        const res = await fetch('/api/wishlist/post', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entries),
+        });
+        if (!res.ok) {
+            console.error('Save failed:', res.status, await res.text());
+        } else {
+            setSaveButtonText("opgeslagen ✓")
+        }
     }
-}
 
     if (items === null) return null;
 
     return (
         <div className='my-list'>
-            <WaCard className="my-list-card">
-                <ol type="1">
-                    {items.map((id, index) => (
-                        <ListItem
-                            key={id}
-                            id={id}
-                            index={index}
-                            initialText={initialTexts.current[index] ?? ''}
-                            isFirst={index === 0}
-                            isLast={index === items.length - 1}
-                            isDragging={dragIndex === index}
-                            ref={el => { itemRefs.current[id] = el; }}
-                            onKeyDown={e => handleKeyDown(id, e)}
-                            onMoveUp={() => moveItem(id, -1)}
-                            onMoveDown={() => moveItem(id, 1)}
-                            onDragStart={handleDragStart(index)}
-                            onDragOver={handleDragOver(index)}
-                            onDrop={handleDrop(index)}
-                            onDragEnd={handleDragEnd}
-                        />
-                    ))}
-                </ol>
-                <wa-divider></wa-divider>
-                <div className='button-shizzel'>
-                    <wa-button className="list-button" variant="neutral" pill size="s" onClick={handleSave}>
-                        opslaan
-                    </wa-button>
-                </div>
-            </WaCard>
+            <>
+                <p>Hier kun je tekst en URL's achterlaten.</p>
+                <WaCard className="my-list-card">
+                    <ol type="1">
+                        {items.map((id, index) => (
+                            <ListItem
+                                key={id}
+                                id={id}
+                                index={index}
+                                initialText={initialTexts.current[index] ?? ''}
+                                isFirst={index === 0}
+                                isLast={index === items.length - 1}
+                                isDragging={dragIndex === index}
+                                ref={el => { itemRefs.current[id] = el; }}
+                                onKeyDown={e => handleKeyDown(id, e)}
+                                onMoveUp={() => moveItem(id, -1)}
+                                onMoveDown={() => moveItem(id, 1)}
+                                onDragStart={handleDragStart(index)}
+                                onDragOver={handleDragOver(index)}
+                                onDrop={handleDrop(index)}
+                                onDragEnd={handleDragEnd}
+                            />
+                        ))}
+                    </ol>
+                    <wa-divider></wa-divider>
+                    <div className='button-shizzel'>
+                        <wa-button className="list-button" variant="neutral" pill size="s" onClick={handleSave}>
+                            {saveButtonText}
+                        </wa-button>
+                    </div>
+                </WaCard>
+            </>
         </div>
     );
 }

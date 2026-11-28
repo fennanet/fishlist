@@ -10,30 +10,23 @@ const gitSha = execSync('git rev-parse --short HEAD').toString().trim();
 
 
 export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {
-  if (command === 'dev') {
-    return {
-      plugins: [react()],
-      server: {
-        proxy: {
-          '/api': 'http://192.168.0.213:8080',
+  const apiTarget =
+    command === 'serve' && !isPreview
+      ? 'http://localhost:8080'
+      : 'https://fishlist.fenna.net'
+
+  return {
+    plugins: [react()],
+    server: {
+      proxy: {
+        '/api': {
+          target: apiTarget,
+          changeOrigin: true,
         },
       },
-      define: {
-        __GIT_SHA__: JSON.stringify(gitSha),
-      },
-    }
-  } else {
-    
-    return {
-      plugins: [react()],
-      server: {
-        proxy: {
-          '/api': 'https://fishlist.fenna.net',
-        },
-      },
-      define: {
-        __GIT_SHA__: JSON.stringify(gitSha),
-      },
-    }
+    },
+    define: {
+      __GIT_SHA__: JSON.stringify(gitSha),
+    },
   }
 })
