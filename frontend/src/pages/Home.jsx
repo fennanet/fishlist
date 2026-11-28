@@ -14,7 +14,9 @@ export default function Home() {
         <div className='home'>
             <h3>Welkom, {user.name}</h3>
             <div className='home-body'>
-                <Card txt="jouw getrokken naam is: Meloentje" title="getrokken naam" btnTxt="ga naar mijn getrokken naam" btnDo={() => navigate("/name")} />
+                <Card txt="jouw getrokken naam is: ?" title="getrokken naam" btnTxt="ga naar mijn getrokken naam" btnDo={() => navigate("/name")} />
+                <Card txt="" title="verlanglijste" btnTxt="ga naar mijn verlanglijstje" btnDo={() => navigate("/mylist")} />
+
             </div>
         </div>
        
