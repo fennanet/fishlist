@@ -30,9 +30,11 @@ const (
 var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("meloentje123"), bcrypt.DefaultCost)
 
 func main() {
+	gin.SetMode(gin.ReleaseMode)
 	godotenv.Load()
 
-db := connectDB()
+	db := connectDB()
+
 	defer db.Close()
  
 	db.Exec(`delete from sessions where expires_at < now()`)
@@ -40,7 +42,11 @@ db := connectDB()
 	secure := os.Getenv("COOKIE_SECURE") != "false"
  
 	r := gin.Default()
-	r.Use(cors.Default())
+	
+	config := cors.DefaultConfig()
+	config.AllowOrigins = []string{"https://fishlist.fenna.net"}
+
+	r.Use(cors.New(config))
  
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "pong"})
@@ -58,7 +64,7 @@ db := connectDB()
 	api.POST("/wishlist/post", alterWishlist(db))
 	api.GET("/wishlist/get", getWishlist(db))
  
-	r.Run()
+	r.Run(":8010")
 }
  
 func connectDB() *sql.DB {
