@@ -31,7 +31,7 @@ export default function Header() {
 
   return (
       <header>
-        <h1>wishlist</h1>
+        <h1><wa-icon name="fish-fins"></wa-icon>fishlist</h1>
             <WaButtonGroup label="Alignment">
               <WaButton appearance={pathname === '/home' ? 'outlined' : 'filled-outlined'} size="m" pill onClick={() => navigate('/home')}>
                 home
