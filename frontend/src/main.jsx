@@ -14,6 +14,15 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import {AuthProvider} from './components/AuthContext'
 
+import { init } from '@plausible-analytics/tracker'
+
+init({
+  domain: 'fishlist.fenna.net',
+  autoCapturePageviews: true,
+  captureOnLocalhost: true,
+  endpoint: 'https://plausible.fenna.net/api/event'
+});
+
 
 
 createRoot(document.getElementById('root')).render(
