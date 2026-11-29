@@ -135,6 +135,7 @@ export default function MyList() {
             <>
                 <p>Hier kun je tekst en URL's achterlaten.</p>
                 <WaCard className="my-list-card">
+                    <p><i>Om een nieuw nummer toe te voegen, druk je op enter. Om een lege te verwijderen gebruik je backspace.</i></p>
                     <ol type="1">
                         {items.map((id, index) => (
                             <ListItem
