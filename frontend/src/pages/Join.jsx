@@ -116,6 +116,7 @@ export default function Join() {
               type="password"
               passwordToggle
               value={pass1}
+              autoComplete="new-password"
               onInput={(e) => setPass1(e.target.value)}
             />
             <WaInput
@@ -123,6 +124,7 @@ export default function Join() {
               type="password"
               passwordToggle
               value={pass2}
+              autoComplete="new-password"
               onInput={(e) => setPass2(e.target.value)}
             />
             <WaButton pill loading={submitting} onClick={sendPassword}>
