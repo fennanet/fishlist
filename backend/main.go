@@ -46,7 +46,7 @@ func main() {
 	config := cors.DefaultConfig()
 	config.AllowOrigins = []string{"https://fishlist.fenna.net"}
 
-	r.Use(cors.New(config))
+	r.Use(cors.Default())
  
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "pong"})

@@ -13,7 +13,7 @@ header {
 header h1 {
   grid-area: title;
   margin: 0;
-  color: var(--wa-color-red-30);
+  color: light-dark(var(--wa-color-red-30), var(--wa-color-blue-60));
 }
 
 header wa-avatar {

@@ -12,7 +12,7 @@ const gitSha = execSync('git rev-parse --short HEAD').toString().trim();
 export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {
   const apiTarget =
     command === 'serve' && !isPreview
-      ? 'http://localhost:8080'
+      ? 'http://localhost:8010'
       : 'https://fishlist.fenna.net'
 
   return {

@@ -55,3 +55,7 @@ html, body, #root {
 main {
   margin: 40px;
 }
+
+wa-card {
+  background-color: var(--wa-color-surface-raised);
+}

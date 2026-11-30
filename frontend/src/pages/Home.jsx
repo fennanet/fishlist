@@ -29,7 +29,7 @@ function Card({txt, title, btnTxt, btnDo}) {
         <WaCard>
             <h4>{title}</h4>
             <p>{txt}</p>
-            <WaButton pill onClick={btnDo}>{btnTxt}</WaButton>
+            <WaButton pill variant="brand" onClick={btnDo}>{btnTxt}</WaButton>
         </WaCard>
     );
 

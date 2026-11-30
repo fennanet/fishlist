@@ -6,6 +6,7 @@ import WaButtonGroup from '@awesome.me/webawesome/dist/react/button-group/index.
 import WaButton from '@awesome.me/webawesome/dist/react/button/index.js'
 import WaAvatar from '@awesome.me/webawesome/dist/react/avatar/index.js';
 import WaCard from '@awesome.me/webawesome/dist/react/card/index.js';
+import WaSwitch from '@awesome.me/webawesome/dist/react/switch/index.js';
 
 
 
@@ -33,13 +34,13 @@ export default function Header() {
       <header>
         <h1><wa-icon name="fish-fins"></wa-icon>fishlist</h1>
             <WaButtonGroup label="Alignment">
-              <WaButton appearance={pathname === '/home' ? 'outlined' : 'filled-outlined'} size="m" pill onClick={() => navigate('/home')}>
+              <WaButton variant="brand" appearance={pathname === '/home' ? 'outlined' : 'filled-outlined'} size="m" pill onClick={() => navigate('/home')}>
                 home
               </WaButton>
-              <WaButton appearance={pathname === '/mylist' ? 'outlined' : 'filled-outlined'} size="m" pill onClick={() => navigate('/mylist')}>
+              <WaButton variant="brand" appearance={pathname === '/mylist' ? 'outlined' : 'filled-outlined'} size="m" pill onClick={() => navigate('/mylist')}>
                 mijn verlanglijstje
               </WaButton>
-              <WaButton appearance={pathname === '/name' ? 'outlined' : 'filled-outlined'} size="m" pill onClick={() => navigate('/name')}>
+              <WaButton variant="brand" appearance={pathname === '/name' ? 'outlined' : 'filled-outlined'} size="m" pill onClick={() => navigate('/name')}>
                 mijn getrokken naam
               </WaButton>
             </WaButtonGroup>
@@ -51,15 +52,32 @@ export default function Header() {
 
 function UserCard({ display, closeHandler }) {
     const { logout } = useAuth();
+    const [dark, setScheme] = useColorScheme();
 
     if (!display) return null;
 
     return (
         <WaCard className="user-card">
             <div>
+                <wa-icon onClick={() => setScheme(!dark)} name={dark ? 'sun' : 'moon'} label={dark ? 'Lichte modus' : 'Donkere modus'}></wa-icon>
                 <wa-icon name="x" onClick={closeHandler}></wa-icon>
+
                 <p id='logout' onClick={logout}>uitloggen</p>
             </div>
         </WaCard>
     );
+}
+
+function useColorScheme() {
+  const [dark, setDark] = useState(() =>
+    document.documentElement.classList.contains('wa-dark')
+  );
+
+  function setScheme(isDark) {
+    document.documentElement.classList.toggle('wa-dark', isDark);
+    localStorage.setItem('color-scheme', isDark ? 'dark' : 'light');
+    setDark(isDark);
+  }
+
+  return [dark, setScheme];
 }
