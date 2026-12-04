@@ -42,13 +42,13 @@ export default function Home() {
                 <Card
                     title="getrokken naam"
                     txt={nameText}
-                    btnTxt="ga naar mijn getrokken naam"
+                    btnTxt="mijn getrokken naam"
                     btnDo={() => navigate("/name")}
                 />
                 <Card
                     title="verlanglijstje"
                     txt="Bekijk en pas je verlanglijstje aan."
-                    btnTxt="ga naar mijn verlanglijstje"
+                    btnTxt="mijn verlanglijstje"
                     btnDo={() => navigate("/mylist")}
                 />
             </div>
