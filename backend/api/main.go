@@ -63,6 +63,7 @@ func main() {
 	api.POST("/auth/logout", logoutHandler(db, secure))
 	api.POST("/wishlist/post", alterWishlist(db))
 	api.GET("/wishlist/get", getWishlist(db))
+	api.GET("/my-assignment", myAssignmentHandler(db)) 
  
 	r.Run(":8010")
 }
