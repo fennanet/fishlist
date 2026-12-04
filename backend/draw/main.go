@@ -1,6 +1,6 @@
-//	go run ./cmd/draw            
-//	go run ./cmd/draw -commit    
-//	go run ./cmd/draw -reset     
+//	go run .            
+//	go run ./draw -commit    
+//	go run ./draw -reset     
 
 package main
 

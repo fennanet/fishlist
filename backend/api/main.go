@@ -42,9 +42,6 @@ func main() {
 	secure := os.Getenv("COOKIE_SECURE") != "false"
  
 	r := gin.Default()
-	
-	config := cors.DefaultConfig()
-	config.AllowOrigins = []string{"https://fishlist.fenna.net"}
 
 	r.Use(cors.Default())
  
@@ -64,6 +61,7 @@ func main() {
 	api.POST("/wishlist/post", alterWishlist(db))
 	api.GET("/wishlist/get", getWishlist(db))
 	api.GET("/my-assignment", myAssignmentHandler(db)) 
+	api.GET("/my-assignment/wishlist", assigneeWishlistHandler(db))
  
 	r.Run(":8010")
 }
@@ -320,5 +318,58 @@ func getWishlist(db *sql.DB) gin.HandlerFunc {
 		}
 
 		c.JSON(http.StatusOK, entries)
+	}
+}
+
+func myAssignmentHandler(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var id int64
+		var name string
+		err := db.QueryRowContext(c.Request.Context(),
+			`select u.id, u.name
+			 from assignments a
+			 join users u on u.id = a.receiver_id
+			 where a.year = $1 and a.giver_id = $2`,
+			time.Now().Year(), c.GetInt64("userID")).Scan(&id, &name)
+		if errors.Is(err, sql.ErrNoRows) {
+			c.Status(http.StatusNotFound)
+			return
+		}
+		if err != nil {
+			log.Println("my-assignment:", err)
+			c.Status(http.StatusInternalServerError)
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"id": id, "name": name})
+	}
+}
+
+func assigneeWishlistHandler(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var name, data string
+		err := db.QueryRowContext(c.Request.Context(),
+			`select u.name, coalesce(w.list::text, '[]')
+			 from assignments a
+			 join users u on u.id = a.receiver_id
+			 left join wishlists w on w.id = a.receiver_id
+			 where a.year = $1 and a.giver_id = $2`,
+			time.Now().Year(), c.GetInt64("userID")).Scan(&name, &data)
+		if errors.Is(err, sql.ErrNoRows) {
+			c.Status(http.StatusNotFound)
+			return
+		}
+		if err != nil {
+			log.Println("assignee wishlist:", err)
+			c.Status(http.StatusInternalServerError)
+			return
+		}
+ 
+		var entries []string
+		if err := json.Unmarshal([]byte(data), &entries); err != nil {
+			log.Println("assignee wishlist unmarshal:", err)
+			c.Status(http.StatusInternalServerError)
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"name": name, "wishlist": entries})
 	}
 }
