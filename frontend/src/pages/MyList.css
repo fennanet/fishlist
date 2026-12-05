@@ -84,3 +84,8 @@ li[contenteditable]:focus {
     color: white;
     
 }
+
+.save-area {
+    display: flex;
+    justify-content: space-around;
+}

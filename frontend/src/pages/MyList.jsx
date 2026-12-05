@@ -158,11 +158,15 @@ export default function MyList() {
                         ))}
                     </ol>
                     <wa-divider></wa-divider>
-                    <div className='button-shizzel'>
-                        <wa-button className="list-button" variant="neutral" pill size="s" onClick={handleSave}>
-                            {saveButtonText}
-                        </wa-button>
+                    <div className='save-area'>
+                        <p><i>vergeet niet op te slaan!</i></p>
+                        <div className='button-shizzel'>
+                            <wa-button className="list-button" variant="neutral" pill size="s" onClick={handleSave}>
+                                {saveButtonText}
+                            </wa-button>
+                        </div>
                     </div>
+                    
                 </WaCard>
             </>
         </div>
