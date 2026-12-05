@@ -5,12 +5,29 @@ import WaCard from '@awesome.me/webawesome/dist/react/card/index.js';
 const URL_REGEX = /https?:\/\/[^\s]+/g;
 const FULL_URL_REGEX = /^https?:\/\/[^\s]+$/;
 
+function useUnsavedWarning(dirty) {
+  useEffect(() => {
+    if (!dirty) return;
+
+    const handler = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [dirty]);
+}
+
 export default function MyList() {
     const [items, setItems] = useState(null);
     const itemRefs = useRef({});
     const initialTexts = useRef({});
     const [dragIndex, setDragIndex] = useState(null);
     const [saveButtonText, setSaveButtonText] = useState("opslaan");
+    const [dirty, setDirty] = useState(false);
+
+    useUnsavedWarning(dirty);
 
     useEffect(() => {
         fetch('/api/wishlist/get', { credentials: 'same-origin' })
@@ -26,11 +43,17 @@ export default function MyList() {
             .catch(() => setItems([0]));
     }, []);
 
+    function markDirty() {
+        setDirty(true);
+        setSaveButtonText("opslaan");
+    }
+
     function focusItem(id) {
         requestAnimationFrame(() => focusEnd(itemRefs.current[id]));
     }
 
     function moveItem(id, direction) {
+        markDirty();
         setItems(prev => {
             const i = prev.indexOf(id);
             const j = i + direction;
@@ -42,7 +65,7 @@ export default function MyList() {
     }
 
     function handleKeyDown(id, e) {
-        setSaveButtonText("opslaan");
+        markDirty();
         if (e.nativeEvent.isComposing) return;
         const idx = items.indexOf(id);
 
@@ -89,6 +112,7 @@ export default function MyList() {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
             if (dragIndex === null || dragIndex === index) return;
+            markDirty();
             setItems(prev => {
                 const next = [...prev];
                 const [moved] = next.splice(dragIndex, 1);
@@ -110,6 +134,14 @@ export default function MyList() {
         setDragIndex(null);
     }
 
+    function handleInput(e) {
+        markDirty();
+        const el = e.currentTarget;
+        const { inputType, data } = e.nativeEvent;
+        const finished = inputType === 'insertFromPaste' || (data && /\s/.test(data));
+        linkify(el, { createNew: Boolean(finished) });
+    }
+
     async function handleSave() {
         const entries = items
             .map(id => itemRefs.current[id]?.textContent ?? '')
@@ -124,7 +156,8 @@ export default function MyList() {
         if (!res.ok) {
             console.error('Save failed:', res.status, await res.text());
         } else {
-            setSaveButtonText("opgeslagen ✓")
+            setDirty(false);
+            setSaveButtonText("opgeslagen ✓");
         }
     }
 
@@ -150,6 +183,7 @@ export default function MyList() {
                                 onKeyDown={e => handleKeyDown(id, e)}
                                 onMoveUp={() => moveItem(id, -1)}
                                 onMoveDown={() => moveItem(id, 1)}
+                                onInput={handleInput}
                                 onDragStart={handleDragStart(index)}
                                 onDragOver={handleDragOver(index)}
                                 onDrop={handleDrop(index)}
@@ -166,14 +200,14 @@ export default function MyList() {
                             </wa-button>
                         </div>
                     </div>
-                    
+
                 </WaCard>
             </>
         </div>
     );
 }
 
-function ListItem({ id, index, initialText, isFirst, isLast, isDragging, onKeyDown, onMoveUp, onMoveDown, onDragStart, onDragOver, onDrop, onDragEnd, ref }) {
+function ListItem({ id, index, initialText, isFirst, isLast, isDragging, onKeyDown, onMoveUp, onMoveDown, onInput, onDragStart, onDragOver, onDrop, onDragEnd, ref }) {
     const dragFromGrip = useRef(false);
     const liRef = useRef(null);
     const initialized = useRef(false);
@@ -228,12 +262,7 @@ function ListItem({ id, index, initialText, isFirst, isLast, isDragging, onKeyDo
                     if (e.key === 'Enter' || e.key === 'Tab') linkify(e.currentTarget);
                     onKeyDown(e);
                 }}
-                onInput={(e) => {
-                    const el = e.currentTarget;
-                    const { inputType, data } = e.nativeEvent;
-                    const finished = inputType === 'insertFromPaste' || (data && /\s/.test(data));
-                    linkify(el, { createNew: Boolean(finished) });
-                }}
+                onInput={onInput}
                 onPaste={(e) => {
                     e.preventDefault();
                     const text = e.clipboardData.getData('text/plain').replace(/\s*\n+\s*/g, ' ');
