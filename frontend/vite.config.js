@@ -16,7 +16,7 @@ export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {
       : 'https://fishlist.fenna.net'
 
   return {
-    plugins: [react()],
+    plugins: [react(), stripBunnyFonts()],
     server: {
       proxy: {
         '/api': {
@@ -30,3 +30,20 @@ export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {
     },
   }
 })
+
+
+function stripBunnyFonts() {
+  return {
+    name: 'strip-bunny-fonts',
+    enforce: 'pre',
+    transform(code, id) {
+      const file = id.split('?')[0]
+      if (!file.includes('webawesome') || !file.endsWith('.css')) return null
+      const out = code.replace(
+        /@import\s+url\(\s*['"]?https:\/\/fonts\.bunny\.net[^)]*\)\s*;?/g,
+        ''
+      )
+      return out === code ? null : { code: out, map: null }
+    },
+  }
+}
